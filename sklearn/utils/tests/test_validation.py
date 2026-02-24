@@ -2210,6 +2210,20 @@ def test_num_samples_dataframe_protocol():
     assert _num_samples(df) == 3
 
 
+def test_check_array_dtype_list_with_polars():
+    """check_array with dtype list should not force conversion for Polars inputs.
+
+    Non-regression test for gh-33294.
+    """
+    pl = pytest.importorskip("polars")
+
+    X = pl.DataFrame({"a": [1.0, 2.0], "b": [3.0, 4.0]}).with_columns(
+        pl.all().cast(pl.Float32)
+    )
+    result = check_array(X, dtype=[np.float64, np.float32])
+    assert result.dtype == np.float32
+
+
 @pytest.mark.parametrize(
     "sparse_container",
     CSR_CONTAINERS + CSC_CONTAINERS + COO_CONTAINERS + DIA_CONTAINERS,

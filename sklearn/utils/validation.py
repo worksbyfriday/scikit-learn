@@ -927,6 +927,20 @@ def check_array(
         if dtype_orig is not None and dtype_orig in dtype:
             # no dtype conversion required
             dtype = None
+        elif dtype_orig is None and hasattr(array, "dtypes"):
+            # Multi-column container (e.g. Polars DataFrame) where dtype_orig
+            # could not be determined from the container's native dtypes.
+            # Determine the natural numpy dtype to avoid unnecessary conversion.
+            try:
+                natural_dtype = np.asarray(array[:0]).dtype
+            except (TypeError, ValueError):
+                natural_dtype = None
+            if natural_dtype is not None and natural_dtype in dtype:
+                dtype = None
+            else:
+                # dtype conversion required. Let's select the first element of
+                # the list of accepted types.
+                dtype = dtype[0]
         else:
             # dtype conversion required. Let's select the first element of the
             # list of accepted types.

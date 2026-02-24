@@ -1,0 +1,5 @@
+- :func:`utils.validation.check_array` now correctly preserves the dtype of
+  Polars DataFrames when the ``dtype`` parameter is a list of acceptable types
+  and the input's natural dtype matches one of them. Previously, Polars inputs
+  were always converted to the first dtype in the list.
+  By :user:`worksbyfriday <worksbyfriday>`.
